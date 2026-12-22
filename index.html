@@ -310,7 +310,33 @@
         affTitle: "Besoin d'un hébergement WordPress / VPS rapide et sécurisé ?",
         affDesc: "Remplacez ce lien par votre propre lien d'affiliation (ex: Infomaniak, o2switch, Hostinger, Vultr).",
         affBtn: "Voir l'offre recommandée →",
-        footer: "Faites toujours une sauvegarde avant de modifier .htaccess ou wp-config.php en production."
+        footer: "Faites toujours une sauvegarde avant de modifier .htaccess ou wp-config.php en production.",
+        htHttps: "Forcer HTTPS (Redirection 301)",
+        htHttpsD: "Redirige tout le trafic HTTP vers HTTPS.",
+        htHeaders: "En-têtes de sécurité HTTP",
+        htHeadersD: "X-Frame-Options, X-Content-Type-Options, Referrer-Policy.",
+        htDir: "Désactiver le listing des dossiers",
+        htDirD: "Ajoute Options -Indexes.",
+        htXmlrpc: "Bloquer xmlrpc.php",
+        htXmlrpcD: "Protège contre les attaques par force brute et DDoS.",
+        htWpconfig: "Protéger wp-config.php & fichiers sensibles",
+        htWpconfigD: "Bloque l'accès direct à wp-config.php, .env et .git.",
+        htCache: "Activer le cache navigateur (mod_expires)",
+        htCacheD: "Accélère le chargement des images, CSS et JS.",
+        htGzip: "Activer la compression GZIP",
+        htGzipD: "Réduit la taille des pages transférées.",
+        wpEdit: "Désactiver l'éditeur de thèmes/plugins",
+        wpEditD: "DISALLOW_FILE_EDIT = true.",
+        wpSsl: "Forcer SSL dans l'administration",
+        wpSslD: "FORCE_SSL_ADMIN = true.",
+        wpRev: "Limiter les révisions d'articles (5 max)",
+        wpRevD: "Allège la base de données MySQL.",
+        wpTrash: "Vider la corbeille tous les 7 jours",
+        wpTrashD: "EMPTY_TRASH_DAYS = 7.",
+        wpDebug: "Mode debug sécurisé (log sans affichage)",
+        wpDebugD: "Écrit les erreurs dans debug.log sans les exposer.",
+        wpMem: "Augmenter la mémoire PHP (256M)",
+        wpMemD: "Évite les erreurs de mémoire saturée."
       },
       en: {
         title: "WordPress & Apache Security Config Generator",
@@ -323,25 +349,64 @@
         affTitle: "Need fast & secure WordPress / VPS hosting?",
         affDesc: "Replace this link with your own affiliate link (e.g., Hostinger, Vultr, Cloudways, SiteGround).",
         affBtn: "View recommended host →",
-        footer: "Always back up your site before modifying .htaccess or wp-config.php in production."
+        footer: "Always back up your site before modifying .htaccess or wp-config.php in production.",
+        htHttps: "Force HTTPS (301 Redirect)",
+        htHttpsD: "Redirects all HTTP traffic to HTTPS.",
+        htHeaders: "HTTP Security Headers",
+        htHeadersD: "X-Frame-Options, X-Content-Type-Options, Referrer-Policy.",
+        htDir: "Disable Directory Listing",
+        htDirD: "Adds Options -Indexes.",
+        htXmlrpc: "Block xmlrpc.php",
+        htXmlrpcD: "Protects against brute-force and DDoS attacks.",
+        htWpconfig: "Protect wp-config.php & sensitive files",
+        htWpconfigD: "Blocks direct access to wp-config.php, .env, and .git.",
+        htCache: "Enable Browser Caching (mod_expires)",
+        htCacheD: "Speeds up loading of images, CSS, and JS.",
+        htGzip: "Enable GZIP Compression",
+        htGzipD: "Reduces the size of transferred pages.",
+        wpEdit: "Disable Theme/Plugin File Editor",
+        wpEditD: "DISALLOW_FILE_EDIT = true.",
+        wpSsl: "Force SSL in Admin Dashboard",
+        wpSslD: "FORCE_SSL_ADMIN = true.",
+        wpRev: "Limit Post Revisions (5 max)",
+        wpRevD: "Keeps your MySQL database lean.",
+        wpTrash: "Empty Trash Every 7 Days",
+        wpTrashD: "EMPTY_TRASH_DAYS = 7.",
+        wpDebug: "Safe Debug Mode (log only, no display)",
+        wpDebugD: "Writes errors to debug.log without exposing them.",
+        wpMem: "Increase PHP Memory Limit (256M)",
+        wpMemD: "Prevents out-of-memory errors."
       }
     };
 
     function setLang(l) {
       lang = l;
+      document.documentElement.lang = l;
       document.getElementById('btn-fr').classList.toggle('active', l === 'fr');
       document.getElementById('btn-en').classList.toggle('active', l === 'en');
       const t = i18n[l];
-      document.getElementById('t-title').textContent = t.title;
-      document.getElementById('t-subtitle').textContent = t.subtitle;
-      document.getElementById('t-options-title').textContent = t.optionsTitle;
-      document.getElementById('t-output-title').textContent = t.outputTitle;
-      document.getElementById('btn-copy').textContent = t.copy;
-      document.getElementById('btn-dl').textContent = t.dl;
-      document.getElementById('t-aff-title').textContent = t.affTitle;
-      document.getElementById('t-aff-desc').textContent = t.affDesc;
-      document.getElementById('t-aff-btn').textContent = t.affBtn;
-      document.getElementById('t-footer').textContent = t.footer;
+      const map = {
+        't-title': t.title, 't-subtitle': t.subtitle, 't-options-title': t.optionsTitle,
+        't-output-title': t.outputTitle, 'btn-copy': t.copy, 'btn-dl': t.dl,
+        't-aff-title': t.affTitle, 't-aff-desc': t.affDesc, 't-aff-btn': t.affBtn, 't-footer': t.footer,
+        't-ht-https': t.htHttps, 't-ht-https-d': t.htHttpsD,
+        't-ht-headers': t.htHeaders, 't-ht-headers-d': t.htHeadersD,
+        't-ht-dir': t.htDir, 't-ht-dir-d': t.htDirD,
+        't-ht-xmlrpc': t.htXmlrpc, 't-ht-xmlrpc-d': t.htXmlrpcD,
+        't-ht-wpconfig': t.htWpconfig, 't-ht-wpconfig-d': t.htWpconfigD,
+        't-ht-cache': t.htCache, 't-ht-cache-d': t.htCacheD,
+        't-ht-gzip': t.htGzip, 't-ht-gzip-d': t.htGzipD,
+        't-wp-edit': t.wpEdit, 't-wp-edit-d': t.wpEditD,
+        't-wp-ssl': t.wpSsl, 't-wp-ssl-d': t.wpSslD,
+        't-wp-rev': t.wpRev, 't-wp-rev-d': t.wpRevD,
+        't-wp-trash': t.wpTrash, 't-wp-trash-d': t.wpTrashD,
+        't-wp-debug': t.wpDebug, 't-wp-debug-d': t.wpDebugD,
+        't-wp-mem': t.wpMem, 't-wp-mem-d': t.wpMemD
+      };
+      for (const [id, val] of Object.entries(map)) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      }
     }
 
     function setTab(t) {
