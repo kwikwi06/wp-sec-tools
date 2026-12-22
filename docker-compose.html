@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Docker Compose Generator (WordPress, MariaDB, Redis, Caddy/Nginx)</title>
-  <meta name="description" content="Générez gratuitement un fichier docker-compose.yml propre et prêt pour la production (WordPress, MariaDB, Redis, Caddy, Nginx, phpMyAdmin, Portainer). 100% côté client." />
+  <title>SPF, DMARC & DKIM DNS Record Generator</title>
+  <meta name="description" content="Générez gratuitement vos enregistrements DNS SPF, DMARC et un aide-mémoire DKIM pour sécuriser vos emails professionnels. 100% côté client." />
   <style>
     :root {
       --bg: #0f172a;
@@ -71,6 +71,25 @@
       color: #0f172a;
       border-color: var(--accent);
     }
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .tab-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 0.6rem 1.2rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
     .grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -86,7 +105,7 @@
     .card h2 { font-size: 1.1rem; margin-bottom: 1rem; color: var(--accent); }
     .field { margin-bottom: 1rem; }
     .field label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.35rem; }
-    .field input[type="text"], .field select {
+    .field input[type="text"], .field input[type="email"], .field select {
       width: 100%;
       padding: 0.55rem 0.75rem;
       background: #020617;
@@ -97,25 +116,19 @@
     }
     .option {
       display: flex;
-      align-items: flex-start;
-      gap: 0.6rem;
-      margin-bottom: 0.7rem;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.6rem;
+      font-size: 0.9rem;
       cursor: pointer;
     }
-    .option input[type="checkbox"] {
-      margin-top: 0.25rem;
-      width: 16px;
-      height: 16px;
-      accent-color: var(--accent);
-    }
-    .option small { display: block; color: var(--muted); font-size: 0.8rem; }
+    .option input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); }
     .code-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 0.5rem;
     }
-    .actions { display: flex; gap: 0.5rem; }
     .btn {
       background: var(--accent);
       color: #0f172a;
@@ -128,23 +141,31 @@
       text-decoration: none;
     }
     .btn:hover { background: var(--accent-hover); }
-    .btn-secondary {
-      background: transparent;
-      color: var(--text);
+    .record-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+      background: #020617;
+      padding: 0.5rem 0.75rem;
+      border-radius: 6px;
       border: 1px solid var(--border);
     }
-    .btn-secondary:hover { background: #334155; }
     textarea {
       width: 100%;
-      height: 430px;
+      height: 180px;
       background: #020617;
       color: #e2e8f0;
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 1rem;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.82rem;
+      font-size: 0.85rem;
       resize: vertical;
+    }
+    .note {
+      margin-top: 0.75rem;
+      font-size: 0.8rem;
+      color: var(--muted);
     }
     .affiliate-box {
       margin-top: 1.5rem;
@@ -167,14 +188,14 @@
   <div class="container">
     <nav>
       <a href="./index.html">WP & Apache Security</a>
-      <a href="./dns-email.html">DNS Email (SPF / DMARC / DKIM)</a>
-      <a href="./docker-compose.html" class="active">Docker Compose</a>
+      <a href="./dns-email.html" class="active">DNS Email (SPF / DMARC / DKIM)</a>
+      <a href="./docker-compose.html">Docker Compose</a>
     </nav>
 
     <header>
       <div>
-        <h1 id="t-title">Générateur docker-compose.yml</h1>
-        <p class="subtitle" id="t-subtitle">Assemblez votre stack WordPress / VPS en un clic, 100 % côté client.</p>
+        <h1 id="t-title">Générateur DNS Email (SPF / DMARC / DKIM)</h1>
+        <p class="subtitle" id="t-subtitle">Évitez le dossier spam : générez vos enregistrements TXT en quelques clics.</p>
       </div>
       <div class="lang-switch">
         <button id="btn-fr" class="active" onclick="setLang('fr')">FR</button>
@@ -182,258 +203,270 @@
       </div>
     </header>
 
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-spf" onclick="setTab('spf')">SPF</button>
+      <button class="tab-btn" id="tab-dmarc" onclick="setTab('dmarc')">DMARC</button>
+      <button class="tab-btn" id="tab-dkim" onclick="setTab('dkim')">DKIM (Guide)</button>
+    </div>
+
     <div class="grid">
       <div class="card">
-        <h2 id="t-options-title">Services & options</h2>
+        <h2 id="t-options-title">Paramètres</h2>
 
-        <div class="field">
-          <label id="t-proj">Nom du projet (préfixe)</label>
-          <input type="text" id="dc-proj" value="wpstack" oninput="render()" />
+        <div id="opts-spf">
+          <div class="field">
+            <label id="t-providers">Fournisseurs autorisés à envoyer des emails</label>
+            <label class="option"><input type="checkbox" id="spf-m365" checked onchange="render()" /> <span>Microsoft 365 (Exchange Online)</span></label>
+            <label class="option"><input type="checkbox" id="spf-google" onchange="render()" /> <span>Google Workspace</span></label>
+            <label class="option"><input type="checkbox" id="spf-ovh" onchange="render()" /> <span>OVHcloud Mail</span></label>
+            <label class="option"><input type="checkbox" id="spf-infomaniak" onchange="render()" /> <span>Infomaniak</span></label>
+            <label class="option"><input type="checkbox" id="spf-brevo" onchange="render()" /> <span>Brevo (ex-Sendinblue)</span></label>
+            <label class="option"><input type="checkbox" id="spf-mx" checked onchange="render()" /> <span id="t-spf-mx">Serveurs MX du domaine (mx)</span></label>
+            <label class="option"><input type="checkbox" id="spf-a" onchange="render()" /> <span id="t-spf-a">IP du serveur web (a)</span></label>
+          </div>
+          <div class="field">
+            <label id="t-spf-custom">Autres includes ou IP (séparés par un espace)</label>
+            <input type="text" id="spf-custom" placeholder="ex: ip4:203.0.113.10 include:_spf.example.com" oninput="render()" />
+          </div>
+          <div class="field">
+            <label id="t-spf-policy">Politique pour les serveurs non listés</label>
+            <select id="spf-policy" onchange="render()">
+              <option value="~all" id="opt-spf-soft">~all (SoftFail — recommandé)</option>
+              <option value="-all" id="opt-spf-fail">-all (Fail — strict)</option>
+              <option value="?all" id="opt-spf-neut">?all (Neutral — test)</option>
+            </select>
+          </div>
         </div>
 
-        <div class="field">
-          <label id="t-proxy">Reverse proxy / Exposition</label>
-          <select id="dc-proxy" onchange="render()">
-            <option value="none">Direct (port 8080)</option>
-            <option value="caddy">Caddy (SSL HTTPS automatique)</option>
-            <option value="nginx">Nginx (proxy HTTP classique)</option>
-          </select>
+        <div id="opts-dmarc" style="display:none;">
+          <div class="field">
+            <label id="t-dm-policy">Politique DMARC (p=)</label>
+            <select id="dm-policy" onchange="render()">
+              <option value="none" id="opt-dm-none">none (Surveillance uniquement)</option>
+              <option value="quarantine" id="opt-dm-quar">quarantine (Mise en spam)</option>
+              <option value="reject" id="opt-dm-rej">reject (Rejet strict)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label id="t-dm-rua">Email pour les rapports agrégés (rua=)</label>
+            <input type="email" id="dm-rua" placeholder="dmarc@votredomaine.fr" oninput="render()" />
+          </div>
+          <div class="field">
+            <label id="t-dm-pct">Pourcentage d'emails filtrés (pct=)</label>
+            <select id="dm-pct" onchange="render()">
+              <option value="100">100%</option>
+              <option value="50">50%</option>
+              <option value="25">25%</option>
+              <option value="10">10%</option>
+            </select>
+          </div>
+          <div class="field">
+            <label id="t-dm-align">Alignement SPF / DKIM</label>
+            <select id="dm-align" onchange="render()">
+              <option value="r" id="opt-dm-rel">Relaxed (r — recommandé)</option>
+              <option value="s" id="opt-dm-str">Strict (s)</option>
+            </select>
+          </div>
         </div>
 
-        <label class="option">
-          <input type="checkbox" id="dc-wp" checked onchange="render()" />
-          <div><strong>WordPress</strong><small id="t-wp-d">Image officielle wordpress:latest.</small></div>
-        </label>
-        <label class="option">
-          <input type="checkbox" id="dc-db" checked onchange="render()" />
-          <div><strong>MariaDB 11</strong><small id="t-db-d">Base de données persistante avec volume nommé.</small></div>
-        </label>
-        <label class="option">
-          <input type="checkbox" id="dc-redis" checked onchange="render()" />
-          <div><strong>Redis (Cache objet)</strong><small id="t-redis-d">Accélère WordPress en mémoire (redis:7-alpine).</small></div>
-        </label>
-        <label class="option">
-          <input type="checkbox" id="dc-pma" onchange="render()" />
-          <div><strong>phpMyAdmin</strong><small id="t-pma-d">Interface web MySQL exposée sur le port 8081.</small></div>
-        </label>
-        <label class="option">
-          <input type="checkbox" id="dc-portainer" onchange="render()" />
-          <div><strong>Portainer CE</strong><small id="t-portainer-d">Gestion graphique Docker sur le port 9443.</small></div>
-        </label>
+        <div id="opts-dkim" style="display:none;">
+          <div class="field">
+            <label id="t-dkim-sel">Sélecteur DKIM</label>
+            <input type="text" id="dkim-sel" value="selector1" oninput="render()" />
+          </div>
+          <div class="field">
+            <label id="t-dkim-dom">Votre nom de domaine</label>
+            <input type="text" id="dkim-dom" value="votredomaine.fr" oninput="render()" />
+          </div>
+          <div class="field">
+            <label id="t-dkim-key">Clé publique (fournie par votre messagerie)</label>
+            <input type="text" id="dkim-key" placeholder="MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8A..." oninput="render()" />
+          </div>
+        </div>
       </div>
 
       <div class="card">
         <div class="code-header">
-          <h2 id="t-output-title" style="margin:0;">Fichier docker-compose.yml</h2>
-          <div class="actions">
-            <button class="btn" id="btn-copy" onclick="copyCode()">Copier</button>
-            <button class="btn btn-secondary" id="btn-dl" onclick="downloadCode()">Télécharger</button>
-          </div>
+          <h2 id="t-output-title" style="margin:0;">Enregistrement DNS à créer</h2>
+          <button class="btn" id="btn-copy" onclick="copyCode()">Copier</button>
         </div>
+        <div class="record-meta" id="record-meta">Type: TXT | Hôte: @</div>
         <textarea id="output" readonly spellcheck="false"></textarea>
+        <p class="note" id="record-note"></p>
       </div>
     </div>
 
     <div class="affiliate-box">
       <p>
-        <strong id="t-aff-title">Besoin d'un VPS pas cher et rapide pour héberger vos conteneurs ?</strong>
-        <span id="t-aff-desc">Remplacez ce lien par votre propre lien d'affiliation (ex: Hetzner, Vultr, Hostinger VPS, OVHcloud).</span>
+        <strong id="t-aff-title">Besoin d'une messagerie pro ou d'un hébergeur fiable ?</strong>
+        <span id="t-aff-desc">Remplacez ce lien par votre propre lien d'affiliation (ex: Infomaniak, Google Workspace, Proton Mail).</span>
       </p>
-      <a href="https://integral-ds.fr/" class="btn" id="t-aff-btn" target="_blank" rel="nofollow sponsored">Voir l'offre VPS recommandée →</a>
+      <a href="https://integral-ds.fr/" class="btn" id="t-aff-btn" target="_blank" rel="nofollow sponsored">Voir l'offre recommandée →</a>
     </div>
 
-    <footer id="t-footer">Pensez à remplacer tous les mots de passe CHANGE_ME par des secrets robustes avant la mise en production.</footer>
+    <footer id="t-footer">Un seul enregistrement SPF par domaine est autorisé. Combinez tous vos fournisseurs sur la même ligne.</footer>
   </div>
 
   <script>
     let lang = 'fr';
+    let tab = 'spf';
+
     const i18n = {
       fr: {
-        title: "Générateur docker-compose.yml",
-        subtitle: "Assemblez votre stack WordPress / VPS en un clic, 100 % côté client.",
-        optionsTitle: "Services & options",
-        outputTitle: "Fichier docker-compose.yml",
+        title: "Générateur DNS Email (SPF / DMARC / DKIM)",
+        subtitle: "Évitez le dossier spam : générez vos enregistrements TXT en quelques clics.",
+        optionsTitle: "Paramètres",
+        outputTitle: "Enregistrement DNS à créer",
         copy: "Copier",
         copied: "Copié !",
-        dl: "Télécharger",
-        affTitle: "Besoin d'un VPS pas cher et rapide pour héberger vos conteneurs ?",
-        affDesc: "Remplacez ce lien par votre propre lien d'affiliation (ex: Hetzner, Vultr, Hostinger VPS, OVHcloud).",
-        affBtn: "Voir l'offre VPS recommandée →",
-        footer: "Pensez à remplacer tous les mots de passe CHANGE_ME par des secrets robustes avant la mise en production."
+        affTitle: "Besoin d'une messagerie pro ou d'un hébergeur fiable ?",
+        affDesc: "Remplacez ce lien par votre propre lien d'affiliation (ex: Infomaniak, Google Workspace, Proton Mail).",
+        affBtn: "Voir l'offre recommandée →",
+        footer: "Un seul enregistrement SPF par domaine est autorisé. Combinez tous vos fournisseurs sur la même ligne.",
+        providers: "Fournisseurs autorisés à envoyer des emails",
+        spfMx: "Serveurs MX du domaine (mx)",
+        spfA: "IP du serveur web (a)",
+        spfCustom: "Autres includes ou IP (séparés par un espace)",
+        spfCustomPh: "ex: ip4:203.0.113.10 include:_spf.example.com",
+        spfPolicy: "Politique pour les serveurs non listés",
+        optSpfSoft: "~all (SoftFail — recommandé)",
+        optSpfFail: "-all (Fail — strict)",
+        optSpfNeut: "?all (Neutral — test)",
+        dmPolicy: "Politique DMARC (p=)",
+        optDmNone: "none (Surveillance uniquement)",
+        optDmQuar: "quarantine (Mise en spam)",
+        optDmRej: "reject (Rejet strict)",
+        dmRua: "Email pour les rapports agrégés (rua=)",
+        dmRuaPh: "dmarc@votredomaine.fr",
+        dmPct: "Pourcentage d'emails filtrés (pct=)",
+        dmAlign: "Alignement SPF / DKIM",
+        optDmRel: "Relaxed (r — recommandé)",
+        optDmStr: "Strict (s)",
+        dkimSel: "Sélecteur DKIM",
+        dkimDom: "Votre nom de domaine",
+        dkimKey: "Clé publique (fournie par votre messagerie)",
+        hostLabel: "Hôte",
+        keyPlaceholder: "<VOTRE_CLE_PUBLIQUE>"
       },
       en: {
-        title: "docker-compose.yml Generator",
-        subtitle: "Build your WordPress / VPS stack in one click, 100% client-side.",
-        optionsTitle: "Services & options",
-        outputTitle: "docker-compose.yml File",
+        title: "Email DNS Record Generator (SPF / DMARC / DKIM)",
+        subtitle: "Stay out of the spam folder: generate clean TXT records in seconds.",
+        optionsTitle: "Settings",
+        outputTitle: "DNS Record to Add",
         copy: "Copy",
         copied: "Copied!",
-        dl: "Download",
-        affTitle: "Need a fast, affordable VPS for your containers?",
-        affDesc: "Replace this link with your own affiliate link (e.g., Hetzner, Vultr, Hostinger VPS, DigitalOcean).",
-        affBtn: "View recommended VPS →",
-        footer: "Always replace all CHANGE_ME passwords with strong secrets before deploying to production."
+        affTitle: "Need reliable business email or hosting?",
+        affDesc: "Replace this link with your own affiliate link (e.g., Google Workspace, Infomaniak, Proton Mail).",
+        affBtn: "View recommended provider →",
+        footer: "Only one SPF record is allowed per domain. Combine all your senders into a single line.",
+        providers: "Authorized email senders",
+        spfMx: "Domain MX servers (mx)",
+        spfA: "Web server IP (a)",
+        spfCustom: "Other includes or IPs (space-separated)",
+        spfCustomPh: "e.g.: ip4:203.0.113.10 include:_spf.example.com",
+        spfPolicy: "Policy for unlisted servers",
+        optSpfSoft: "~all (SoftFail — recommended)",
+        optSpfFail: "-all (Fail — strict)",
+        optSpfNeut: "?all (Neutral — testing)",
+        dmPolicy: "DMARC Policy (p=)",
+        optDmNone: "none (Monitor only)",
+        optDmQuar: "quarantine (Send to spam)",
+        optDmRej: "reject (Strict reject)",
+        dmRua: "Aggregate reports email (rua=)",
+        dmRuaPh: "dmarc@yourdomain.com",
+        dmPct: "Percentage of filtered emails (pct=)",
+        dmAlign: "SPF / DKIM Alignment",
+        optDmRel: "Relaxed (r — recommended)",
+        optDmStr: "Strict (s)",
+        dkimSel: "DKIM Selector",
+        dkimDom: "Your domain name",
+        dkimKey: "Public key (provided by your email host)",
+        hostLabel: "Host / Name",
+        keyPlaceholder: "<YOUR_PUBLIC_KEY>"
       }
     };
 
     function setLang(l) {
       lang = l;
+      document.documentElement.lang = l;
       document.getElementById('btn-fr').classList.toggle('active', l === 'fr');
       document.getElementById('btn-en').classList.toggle('active', l === 'en');
       const t = i18n[l];
-      document.getElementById('t-title').textContent = t.title;
-      document.getElementById('t-subtitle').textContent = t.subtitle;
-      document.getElementById('t-options-title').textContent = t.optionsTitle;
-      document.getElementById('t-output-title').textContent = t.outputTitle;
-      document.getElementById('btn-copy').textContent = t.copy;
-      document.getElementById('btn-dl').textContent = t.dl;
-      document.getElementById('t-aff-title').textContent = t.affTitle;
-      document.getElementById('t-aff-desc').textContent = t.affDesc;
-      document.getElementById('t-aff-btn').textContent = t.affBtn;
-      document.getElementById('t-footer').textContent = t.footer;
+      const map = {
+        't-title': t.title, 't-subtitle': t.subtitle, 't-options-title': t.optionsTitle,
+        't-output-title': t.outputTitle, 'btn-copy': t.copy,
+        't-aff-title': t.affTitle, 't-aff-desc': t.affDesc, 't-aff-btn': t.affBtn, 't-footer': t.footer,
+        't-providers': t.providers, 't-spf-mx': t.spfMx, 't-spf-a': t.spfA,
+        't-spf-custom': t.spfCustom, 't-spf-policy': t.spfPolicy,
+        'opt-spf-soft': t.optSpfSoft, 'opt-spf-fail': t.optSpfFail, 'opt-spf-neut': t.optSpfNeut,
+        't-dm-policy': t.dmPolicy, 'opt-dm-none': t.optDmNone, 'opt-dm-quar': t.optDmQuar, 'opt-dm-rej': t.optDmRej,
+        't-dm-rua': t.dmRua, 't-dm-pct': t.dmPct, 't-dm-align': t.dmAlign,
+        'opt-dm-rel': t.optDmRel, 'opt-dm-str': t.optDmStr,
+        't-dkim-sel': t.dkimSel, 't-dkim-dom': t.dkimDom, 't-dkim-key': t.dkimKey
+      };
+      for (const [id, val] of Object.entries(map)) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      }
+      document.getElementById('spf-custom').placeholder = t.spfCustomPh;
+      document.getElementById('dm-rua').placeholder = t.dmRuaPh;
+      render();
+    }
+
+    function setTab(t) {
+      tab = t;
+      ['spf', 'dmarc', 'dkim'].forEach(k => {
+        document.getElementById('tab-' + k).classList.toggle('active', k === t);
+        document.getElementById('opts-' + k).style.display = k === t ? 'block' : 'none';
+      });
+      render();
     }
 
     function render() {
-      const proj = (document.getElementById('dc-proj').value.trim() || 'wpstack').replace(/[^a-zA-Z0-9_-]/g, '');
-      const proxy = document.getElementById('dc-proxy').value;
-      const useWp = document.getElementById('dc-wp').checked;
-      const useDb = document.getElementById('dc-db').checked;
-      const useRedis = document.getElementById('dc-redis').checked;
-      const usePma = document.getElementById('dc-pma').checked;
-      const usePortainer = document.getElementById('dc-portainer').checked;
+      const meta = document.getElementById('record-meta');
+      const out = document.getElementById('output');
+      const note = document.getElementById('record-note');
+      const t = i18n[lang];
 
-      const lines = ['services:'];
-      const vols = [];
-
-      if (proxy === 'caddy') {
-        lines.push(
-`  caddy:
-    image: caddy:2-alpine
-    container_name: ${proj}_caddy
-    restart: unless-stopped
-    ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data
-      - caddy_config:/config
-    networks:
-      - ${proj}_net
-`);
-        vols.push('  caddy_data:', '  caddy_config:');
-      } else if (proxy === 'nginx') {
-        lines.push(
-`  nginx:
-    image: nginx:alpine
-    container_name: ${proj}_nginx
-    restart: unless-stopped
-    ports:
-      - "80:80"
-    volumes:
-      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
-    networks:
-      - ${proj}_net
-`);
+      if (tab === 'spf') {
+        const parts = ['v=spf1'];
+        if (document.getElementById('spf-mx').checked) parts.push('mx');
+        if (document.getElementById('spf-a').checked) parts.push('a');
+        if (document.getElementById('spf-m365').checked) parts.push('include:spf.protection.outlook.com');
+        if (document.getElementById('spf-google').checked) parts.push('include:_spf.google.com');
+        if (document.getElementById('spf-ovh').checked) parts.push('include:mx.ovh.com');
+        if (document.getElementById('spf-infomaniak').checked) parts.push('include:spf.infomaniak.ch');
+        if (document.getElementById('spf-brevo').checked) parts.push('include:spf.sendinblue.com');
+        const custom = document.getElementById('spf-custom').value.trim();
+        if (custom) parts.push(custom);
+        parts.push(document.getElementById('spf-policy').value);
+        meta.textContent = `Type: TXT  |  ${t.hostLabel}: @`;
+        out.value = parts.join(' ');
+        note.textContent = lang === 'fr'
+          ? 'Ne dépassez pas 10 recherches DNS (includes) dans un seul enregistrement SPF.'
+          : 'Do not exceed 10 DNS lookups (includes) in a single SPF record.';
+      } else if (tab === 'dmarc') {
+        const p = document.getElementById('dm-policy').value;
+        const pct = document.getElementById('dm-pct').value;
+        const align = document.getElementById('dm-align').value;
+        const rua = document.getElementById('dm-rua').value.trim();
+        const parts = ['v=DMARC1', `p=${p}`, `aspf=${align}`, `adkim=${align}`, `pct=${pct}`];
+        if (rua) parts.push(`rua=mailto:${rua}`);
+        meta.textContent = `Type: TXT  |  ${t.hostLabel}: _dmarc`;
+        out.value = parts.join('; ');
+        note.textContent = lang === 'fr'
+          ? 'Commencez par p=none pour observer les rapports avant de passer à quarantine ou reject.'
+          : 'Start with p=none to monitor reports before switching to quarantine or reject.';
+      } else {
+        const sel = document.getElementById('dkim-sel').value.trim() || 'selector1';
+        const dom = document.getElementById('dkim-dom').value.trim() || (lang === 'fr' ? 'votredomaine.fr' : 'yourdomain.com');
+        const key = document.getElementById('dkim-key').value.trim() || t.keyPlaceholder;
+        meta.textContent = `Type: TXT  |  ${t.hostLabel}: ${sel}._domainkey.${dom}`;
+        out.value = `v=DKIM1; k=rsa; p=${key}`;
+        note.textContent = lang === 'fr'
+          ? 'La clé publique est toujours générée par votre fournisseur email (M365, Google, OVH, Infomaniak).'
+          : 'The public key is always generated by your email provider (M365, Google, OVH, Infomaniak).';
       }
-
-      if (useDb) {
-        lines.push(
-`  db:
-    image: mariadb:11
-    container_name: ${proj}_db
-    restart: unless-stopped
-    environment:
-      MYSQL_ROOT_PASSWORD: CHANGE_ME_ROOT
-      MYSQL_DATABASE: wordpress
-      MYSQL_USER: wpuser
-      MYSQL_PASSWORD: CHANGE_ME_USER
-    volumes:
-      - db_data:/var/lib/mysql
-    networks:
-      - ${proj}_net
-`);
-        vols.push('  db_data:');
-      }
-
-      if (useRedis) {
-        lines.push(
-`  redis:
-    image: redis:7-alpine
-    container_name: ${proj}_redis
-    restart: unless-stopped
-    command: redis-server --appendonly yes
-    volumes:
-      - redis_data:/data
-    networks:
-      - ${proj}_net
-`);
-        vols.push('  redis_data:');
-      }
-
-      if (useWp) {
-        lines.push(
-`  wordpress:
-    image: wordpress:latest
-    container_name: ${proj}_wp
-    restart: unless-stopped`);
-        if (proxy === 'none') {
-          lines.push(`    ports:\n      - "8080:80"`);
-        }
-        lines.push(`    environment:
-      WORDPRESS_DB_HOST: db:3306
-      WORDPRESS_DB_NAME: wordpress
-      WORDPRESS_DB_USER: wpuser
-      WORDPRESS_DB_PASSWORD: CHANGE_ME_USER
-    volumes:
-      - wp_data:/var/www/html
-    networks:
-      - ${proj}_net`);
-        if (useDb) lines.push(`    depends_on:\n      - db`);
-        lines.push('');
-        vols.push('  wp_data:');
-      }
-
-      if (usePma && useDb) {
-        lines.push(
-`  phpmyadmin:
-    image: phpmyadmin:latest
-    container_name: ${proj}_pma
-    restart: unless-stopped
-    ports:
-      - "8081:80"
-    environment:
-      PMA_HOST: db
-    networks:
-      - ${proj}_net
-    depends_on:
-      - db
-`);
-      }
-
-      if (usePortainer) {
-        lines.push(
-`  portainer:
-    image: portainer/portainer-ce:latest
-    container_name: ${proj}_portainer
-    restart: unless-stopped
-    ports:
-      - "9443:9443"
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-      - portainer_data:/data
-    networks:
-      - ${proj}_net
-`);
-        vols.push('  portainer_data:');
-      }
-
-      lines.push(`networks:\n  ${proj}_net:\n    driver: bridge\n`);
-      if (vols.length > 0) {
-        lines.push('volumes:\n' + vols.join('\n'));
-      }
-
-      document.getElementById('output').value = lines.join('\n');
     }
 
     function copyCode() {
@@ -442,14 +475,6 @@
         btn.textContent = i18n[lang].copied;
         setTimeout(() => btn.textContent = i18n[lang].copy, 1500);
       });
-    }
-
-    function downloadCode() {
-      const blob = new Blob([document.getElementById('output').value], { type: 'text/yaml;charset=utf-8' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'docker-compose.yml';
-      a.click();
     }
 
     render();
