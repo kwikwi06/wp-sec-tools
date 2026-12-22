@@ -216,13 +216,13 @@
         <div id="opts-spf">
           <div class="field">
             <label id="t-providers">Fournisseurs autorisés à envoyer des emails</label>
-            <label class="option"><input type="checkbox" id="spf-m365" checked onchange="render()" /> Microsoft 365 (Exchange Online)</label>
-            <label class="option"><input type="checkbox" id="spf-google" onchange="render()" /> Google Workspace</label>
-            <label class="option"><input type="checkbox" id="spf-ovh" onchange="render()" /> OVHcloud Mail</label>
-            <label class="option"><input type="checkbox" id="spf-infomaniak" onchange="render()" /> Infomaniak</label>
-            <label class="option"><input type="checkbox" id="spf-brevo" onchange="render()" /> Brevo (ex-Sendinblue)</label>
-            <label class="option"><input type="checkbox" id="spf-mx" checked onchange="render()" /> Serveurs MX du domaine (mx)</label>
-            <label class="option"><input type="checkbox" id="spf-a" onchange="render()" /> IP du serveur web (a)</label>
+            <label class="option"><input type="checkbox" id="spf-m365" checked onchange="render()" /> <span>Microsoft 365 (Exchange Online)</span></label>
+            <label class="option"><input type="checkbox" id="spf-google" onchange="render()" /> <span>Google Workspace</span></label>
+            <label class="option"><input type="checkbox" id="spf-ovh" onchange="render()" /> <span>OVHcloud Mail</span></label>
+            <label class="option"><input type="checkbox" id="spf-infomaniak" onchange="render()" /> <span>Infomaniak</span></label>
+            <label class="option"><input type="checkbox" id="spf-brevo" onchange="render()" /> <span>Brevo (ex-Sendinblue)</span></label>
+            <label class="option"><input type="checkbox" id="spf-mx" checked onchange="render()" /> <span id="t-spf-mx">Serveurs MX du domaine (mx)</span></label>
+            <label class="option"><input type="checkbox" id="spf-a" onchange="render()" /> <span id="t-spf-a">IP du serveur web (a)</span></label>
           </div>
           <div class="field">
             <label id="t-spf-custom">Autres includes ou IP (séparés par un espace)</label>
@@ -231,9 +231,9 @@
           <div class="field">
             <label id="t-spf-policy">Politique pour les serveurs non listés</label>
             <select id="spf-policy" onchange="render()">
-              <option value="~all">~all (SoftFail — recommandé)</option>
-              <option value="-all">-all (Fail — strict)</option>
-              <option value="?all">?all (Neutral — test)</option>
+              <option value="~all" id="opt-spf-soft">~all (SoftFail — recommandé)</option>
+              <option value="-all" id="opt-spf-fail">-all (Fail — strict)</option>
+              <option value="?all" id="opt-spf-neut">?all (Neutral — test)</option>
             </select>
           </div>
         </div>
@@ -242,9 +242,9 @@
           <div class="field">
             <label id="t-dm-policy">Politique DMARC (p=)</label>
             <select id="dm-policy" onchange="render()">
-              <option value="none">none (Surveillance uniquement)</option>
-              <option value="quarantine">quarantine (Mise en spam)</option>
-              <option value="reject">reject (Rejet strict)</option>
+              <option value="none" id="opt-dm-none">none (Surveillance uniquement)</option>
+              <option value="quarantine" id="opt-dm-quar">quarantine (Mise en spam)</option>
+              <option value="reject" id="opt-dm-rej">reject (Rejet strict)</option>
             </select>
           </div>
           <div class="field">
@@ -263,8 +263,8 @@
           <div class="field">
             <label id="t-dm-align">Alignement SPF / DKIM</label>
             <select id="dm-align" onchange="render()">
-              <option value="r">Relaxed (r — recommandé)</option>
-              <option value="s">Strict (s)</option>
+              <option value="r" id="opt-dm-rel">Relaxed (r — recommandé)</option>
+              <option value="s" id="opt-dm-str">Strict (s)</option>
             </select>
           </div>
         </div>
@@ -322,7 +322,31 @@
         affTitle: "Besoin d'une messagerie pro ou d'un hébergeur fiable ?",
         affDesc: "Remplacez ce lien par votre propre lien d'affiliation (ex: Infomaniak, Google Workspace, Proton Mail).",
         affBtn: "Voir l'offre recommandée →",
-        footer: "Un seul enregistrement SPF par domaine est autorisé. Combinez tous vos fournisseurs sur la même ligne."
+        footer: "Un seul enregistrement SPF par domaine est autorisé. Combinez tous vos fournisseurs sur la même ligne.",
+        providers: "Fournisseurs autorisés à envoyer des emails",
+        spfMx: "Serveurs MX du domaine (mx)",
+        spfA: "IP du serveur web (a)",
+        spfCustom: "Autres includes ou IP (séparés par un espace)",
+        spfCustomPh: "ex: ip4:203.0.113.10 include:_spf.example.com",
+        spfPolicy: "Politique pour les serveurs non listés",
+        optSpfSoft: "~all (SoftFail — recommandé)",
+        optSpfFail: "-all (Fail — strict)",
+        optSpfNeut: "?all (Neutral — test)",
+        dmPolicy: "Politique DMARC (p=)",
+        optDmNone: "none (Surveillance uniquement)",
+        optDmQuar: "quarantine (Mise en spam)",
+        optDmRej: "reject (Rejet strict)",
+        dmRua: "Email pour les rapports agrégés (rua=)",
+        dmRuaPh: "dmarc@votredomaine.fr",
+        dmPct: "Pourcentage d'emails filtrés (pct=)",
+        dmAlign: "Alignement SPF / DKIM",
+        optDmRel: "Relaxed (r — recommandé)",
+        optDmStr: "Strict (s)",
+        dkimSel: "Sélecteur DKIM",
+        dkimDom: "Votre nom de domaine",
+        dkimKey: "Clé publique (fournie par votre messagerie)",
+        hostLabel: "Hôte",
+        keyPlaceholder: "<VOTRE_CLE_PUBLIQUE>"
       },
       en: {
         title: "Email DNS Record Generator (SPF / DMARC / DKIM)",
@@ -334,24 +358,58 @@
         affTitle: "Need reliable business email or hosting?",
         affDesc: "Replace this link with your own affiliate link (e.g., Google Workspace, Infomaniak, Proton Mail).",
         affBtn: "View recommended provider →",
-        footer: "Only one SPF record is allowed per domain. Combine all your senders into a single line."
+        footer: "Only one SPF record is allowed per domain. Combine all your senders into a single line.",
+        providers: "Authorized email senders",
+        spfMx: "Domain MX servers (mx)",
+        spfA: "Web server IP (a)",
+        spfCustom: "Other includes or IPs (space-separated)",
+        spfCustomPh: "e.g.: ip4:203.0.113.10 include:_spf.example.com",
+        spfPolicy: "Policy for unlisted servers",
+        optSpfSoft: "~all (SoftFail — recommended)",
+        optSpfFail: "-all (Fail — strict)",
+        optSpfNeut: "?all (Neutral — testing)",
+        dmPolicy: "DMARC Policy (p=)",
+        optDmNone: "none (Monitor only)",
+        optDmQuar: "quarantine (Send to spam)",
+        optDmRej: "reject (Strict reject)",
+        dmRua: "Aggregate reports email (rua=)",
+        dmRuaPh: "dmarc@yourdomain.com",
+        dmPct: "Percentage of filtered emails (pct=)",
+        dmAlign: "SPF / DKIM Alignment",
+        optDmRel: "Relaxed (r — recommended)",
+        optDmStr: "Strict (s)",
+        dkimSel: "DKIM Selector",
+        dkimDom: "Your domain name",
+        dkimKey: "Public key (provided by your email host)",
+        hostLabel: "Host / Name",
+        keyPlaceholder: "<YOUR_PUBLIC_KEY>"
       }
     };
 
     function setLang(l) {
       lang = l;
+      document.documentElement.lang = l;
       document.getElementById('btn-fr').classList.toggle('active', l === 'fr');
       document.getElementById('btn-en').classList.toggle('active', l === 'en');
       const t = i18n[l];
-      document.getElementById('t-title').textContent = t.title;
-      document.getElementById('t-subtitle').textContent = t.subtitle;
-      document.getElementById('t-options-title').textContent = t.optionsTitle;
-      document.getElementById('t-output-title').textContent = t.outputTitle;
-      document.getElementById('btn-copy').textContent = t.copy;
-      document.getElementById('t-aff-title').textContent = t.affTitle;
-      document.getElementById('t-aff-desc').textContent = t.affDesc;
-      document.getElementById('t-aff-btn').textContent = t.affBtn;
-      document.getElementById('t-footer').textContent = t.footer;
+      const map = {
+        't-title': t.title, 't-subtitle': t.subtitle, 't-options-title': t.optionsTitle,
+        't-output-title': t.outputTitle, 'btn-copy': t.copy,
+        't-aff-title': t.affTitle, 't-aff-desc': t.affDesc, 't-aff-btn': t.affBtn, 't-footer': t.footer,
+        't-providers': t.providers, 't-spf-mx': t.spfMx, 't-spf-a': t.spfA,
+        't-spf-custom': t.spfCustom, 't-spf-policy': t.spfPolicy,
+        'opt-spf-soft': t.optSpfSoft, 'opt-spf-fail': t.optSpfFail, 'opt-spf-neut': t.optSpfNeut,
+        't-dm-policy': t.dmPolicy, 'opt-dm-none': t.optDmNone, 'opt-dm-quar': t.optDmQuar, 'opt-dm-rej': t.optDmRej,
+        't-dm-rua': t.dmRua, 't-dm-pct': t.dmPct, 't-dm-align': t.dmAlign,
+        'opt-dm-rel': t.optDmRel, 'opt-dm-str': t.optDmStr,
+        't-dkim-sel': t.dkimSel, 't-dkim-dom': t.dkimDom, 't-dkim-key': t.dkimKey
+      };
+      for (const [id, val] of Object.entries(map)) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      }
+      document.getElementById('spf-custom').placeholder = t.spfCustomPh;
+      document.getElementById('dm-rua').placeholder = t.dmRuaPh;
       render();
     }
 
@@ -368,6 +426,7 @@
       const meta = document.getElementById('record-meta');
       const out = document.getElementById('output');
       const note = document.getElementById('record-note');
+      const t = i18n[lang];
 
       if (tab === 'spf') {
         const parts = ['v=spf1'];
@@ -381,7 +440,7 @@
         const custom = document.getElementById('spf-custom').value.trim();
         if (custom) parts.push(custom);
         parts.push(document.getElementById('spf-policy').value);
-        meta.textContent = 'Type: TXT  |  Hôte / Name: @';
+        meta.textContent = `Type: TXT  |  ${t.hostLabel}: @`;
         out.value = parts.join(' ');
         note.textContent = lang === 'fr'
           ? 'Ne dépassez pas 10 recherches DNS (includes) dans un seul enregistrement SPF.'
@@ -393,16 +452,16 @@
         const rua = document.getElementById('dm-rua').value.trim();
         const parts = ['v=DMARC1', `p=${p}`, `aspf=${align}`, `adkim=${align}`, `pct=${pct}`];
         if (rua) parts.push(`rua=mailto:${rua}`);
-        meta.textContent = 'Type: TXT  |  Hôte / Name: _dmarc';
+        meta.textContent = `Type: TXT  |  ${t.hostLabel}: _dmarc`;
         out.value = parts.join('; ');
         note.textContent = lang === 'fr'
           ? 'Commencez par p=none pour observer les rapports avant de passer à quarantine ou reject.'
           : 'Start with p=none to monitor reports before switching to quarantine or reject.';
       } else {
         const sel = document.getElementById('dkim-sel').value.trim() || 'selector1';
-        const dom = document.getElementById('dkim-dom').value.trim() || 'votredomaine.fr';
-        const key = document.getElementById('dkim-key').value.trim() || '<VOTRE_CLE_PUBLIQUE>';
-        meta.textContent = `Type: TXT  |  Hôte / Name: ${sel}._domainkey.${dom}`;
+        const dom = document.getElementById('dkim-dom').value.trim() || (lang === 'fr' ? 'votredomaine.fr' : 'yourdomain.com');
+        const key = document.getElementById('dkim-key').value.trim() || t.keyPlaceholder;
+        meta.textContent = `Type: TXT  |  ${t.hostLabel}: ${sel}._domainkey.${dom}`;
         out.value = `v=DKIM1; k=rsa; p=${key}`;
         note.textContent = lang === 'fr'
           ? 'La clé publique est toujours générée par votre fournisseur email (M365, Google, OVH, Infomaniak).'
